@@ -88,18 +88,20 @@ test('static: allowlisted files only; host URLs and sources 404', async (t) => {
   }
 });
 
-test('index.html: title and heading, and only relative URLs besides the two host URLs', async () => {
+test('index.html: title and heading, and only relative URLs, host URLs included', async () => {
   const html = await fs.readFile(path.join(FRONTEND, 'index.html'), 'utf8');
   assert.match(html, /<title>Code ARC<\/title>/);
   assert.match(html, /<h1[^>]*>Code ARC<\/h1>/);
   const urls = [...html.matchAll(/\b(?:src|href)="([^"]*)"/g)].map((m) => m[1]);
   assert.ok(urls.length > 0);
-  const HOST = new Set(['/pluginBridge.js', '/pluginTheme.css']);
-  for (const u of urls) {
-    if (HOST.has(u)) continue;
-    assert.ok(!u.startsWith('/') && !/^[a-z]+:/i.test(u), `non-relative URL ${u}`);
-  }
-  assert.match(html, /<head>\s*<meta charset="utf-8">\s*<script src="\/pluginBridge\.js"><\/script>/, 'the bridge is the first script, blocking');
+  for (const u of urls) assert.ok(!u.startsWith('/') && !/^[a-z]+:/i.test(u), `non-relative URL ${u}`);
+  // The host URLs must resolve to cc's root from the page's served location, under any path prefix.
+  assert.match(html, /<head>\s*<meta charset="utf-8">\s*<script src="\.\.\/\.\.\/pluginBridge\.js"><\/script>/, 'the bridge is the first script, blocking');
+  assert.match(html, /<link rel="stylesheet" href="\.\.\/\.\.\/pluginTheme\.css">/, 'the theme stylesheet');
+  const served = 'http://cc.test/p/q/plugins/code-arc/';
+  assert.equal(new URL('../../pluginBridge.js', served).pathname, '/p/q/pluginBridge.js');
+  assert.equal(new URL('../../pluginTheme.css', served).pathname, '/p/q/pluginTheme.css');
+  assert.equal(new URL('../../pluginBridge.js', 'http://cc.test/plugins/code-arc/').pathname, '/pluginBridge.js');
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, 'no inline scripts');
   assert.doesNotMatch(html, /\sstyle=|<style/, 'no inline styles');
 });
