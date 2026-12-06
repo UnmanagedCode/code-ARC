@@ -9,7 +9,8 @@
   },
   "frontend": {
     "path": "/",
-    "navLabel": "Code ARC"
+    "navLabel": "ARC",
+    "icon": "puzzle"
   },
   "claudePlugin": "claude",
   "mcp": {

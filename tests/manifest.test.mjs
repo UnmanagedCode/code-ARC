@@ -17,7 +17,7 @@ const PROP_KEYS = new Set(['type', 'enum', 'minLength', 'maxLength', 'pattern', 
 test('identity: id, name and nav label', () => {
   assert.equal(manifest.id, 'code-arc');
   assert.equal(manifest.name, 'Code ARC');
-  assert.equal(manifest.frontend.navLabel, 'Code ARC');
+  assert.equal(manifest.frontend.navLabel, 'ARC');
   assert.equal(manifest.backend.healthPath, '/api/health');
 });
 
